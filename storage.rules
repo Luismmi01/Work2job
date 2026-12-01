@@ -1,0 +1,168 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function getUserRole() {
+      return getUserData().role;
+    }
+
+    function getUserTenantId() {
+      return getUserData().tenantId;
+    }
+
+    function isSuperAdmin() {
+      return getUserRole() == 'super_admin';
+    }
+
+    function hasTenantAccess(tenantId) {
+      if (isSuperAdmin()) return true;
+      return getUserTenantId() == tenantId;
+    }
+
+    function isTenantOwner(tenantId) {
+      if (isSuperAdmin()) return true;
+      let tenant = firestore.get(/databases/(default)/documents/tenants/$(tenantId)).data;
+      return tenant.ownerId == request.auth.uid;
+    }
+
+    function canManageTenant(tenantId) {
+      return isSuperAdmin() || isTenantOwner(tenantId);
+    }
+
+    function isValidImage(type) {
+      return type.matches('image/.*');
+    }
+
+    function isValidDocument(type) {
+      return type.matches('application/pdf') ||
+             type.matches('application/msword') ||
+             type.matches('application/vnd.openxmlformats-officedocument.wordprocessingml.document') ||
+             type.matches('text/.*');
+    }
+
+    function maxSize(bytes) {
+      return request.resource.size <= bytes;
+    }
+
+    // ============================================
+    // TENANT ASSETS - Assets por tenant
+    // ============================================
+
+    match /tenants/{tenantId}/{allPaths=**} {
+      // Lectura: usuarios del tenant + super admin
+      allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+
+      // Escritura: owner/admin del tenant + super admin
+      allow write: if isSignedIn() && (isSuperAdmin() || canManageTenant(tenantId));
+
+      // Validaciones específicas por carpeta
+      match /logos/{fileName} {
+        allow write: if isValidImage(request.resource.contentType) && maxSize(2 * 1024 * 1024); // 2MB
+      }
+
+      match /favicons/{fileName} {
+        allow write: if isValidImage(request.resource.contentType) && maxSize(512 * 1024); // 512KB
+      }
+
+      match /images/{fileName} {
+        allow write: if isValidImage(request.resource.contentType) && maxSize(10 * 1024 * 1024); // 10MB
+      }
+
+      match /documents/{fileName} {
+        allow write: if isValidDocument(request.resource.contentType) && maxSize(25 * 1024 * 1024); // 25MB
+      }
+
+      match /videos/{fileName} {
+        allow write: if request.resource.contentType.matches('video/.*') && maxSize(100 * 1024 * 1024); // 100MB
+      }
+
+      match /backups/{fileName} {
+        allow read, write: if isSuperAdmin();
+      }
+    }
+
+    // ============================================
+    // TEMPLATES - Assets de plantillas (solo super admin escribe)
+    // ============================================
+
+    match /templates/{templateId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // ============================================
+    // SITES - Assets de sitios publicados (públicos para lectura)
+    // ============================================
+
+    match /sites/{siteId}/{allPaths=**} {
+      // Lectura pública para sitios publicados
+      allow read: if true;
+
+      // Escritura solo para super admin y owners del tenant
+      allow write: if isSignedIn() && (
+        isSuperAdmin() ||
+        (firestore.exists(/databases/(default)/documents/sites/$(siteId)) &&
+         canManageTenant(firestore.get(/databases/(default)/documents/sites/$(siteId)).data.tenantId))
+      );
+    }
+
+    // ============================================
+    // USER AVATARS - Avatares de usuario
+    // ============================================
+
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId) &&
+        isValidImage(request.resource.contentType) && maxSize(2 * 1024 * 1024);
+    }
+
+    // ============================================
+    // MODULE ASSETS - Assets específicos de módulos SaaS
+    // ============================================
+
+    match /modules/{moduleId}/{tenantId}/{allPaths=**} {
+      allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+      allow write: if isSignedIn() && (isSuperAdmin() || canManageTenant(tenantId));
+    }
+
+    // ============================================
+    // SYSTEM - Assets del sistema (solo super admin)
+    // ============================================
+
+    match /system/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // ============================================
+    // TEMP - Archivos temporales (expiran en 24h)
+    // ============================================
+
+    match /temp/{userId}/{fileName} {
+      allow read: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId);
+      allow write: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId) &&
+        maxSize(50 * 1024 * 1024); // 50MB
+      // Los archivos en temp/ se limpian automáticamente via Cloud Function
+    }
+
+    // ============================================
+    // DEFAULT DENY
+    // ============================================
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

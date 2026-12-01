@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function getUserRole() {
+      return isSignedIn() ? getUserData().role : null;
+    }
+
+    function getUserTenantId() {
+      return isSignedIn() ? getUserData().tenantId : null;
+    }
+
+    function isSuperAdmin() {
+      return getUserRole() == 'super_admin';
+    }
+
+    function isBusinessOwner() {
+      return getUserRole() == 'business_owner';
+    }
+
+    function isBusinessStaff() {
+      return getUserRole() == 'business_staff';
+    }
+
+    function isCustomer() {
+      return getUserRole() == 'customer';
+    }
+
+    function hasTenantAccess(tenantId) {
+      if (isSuperAdmin()) return true;
+      if (!isSignedIn()) return false;
+      return getUserTenantId() == tenantId;
+    }
+
+    function hasPermission(tenantId, permission) {
+      if (isSuperAdmin()) return true;
+      if (!hasTenantAccess(tenantId)) return false;
+      let userData = getUserData();
+      return userData.permissions.hasAny([permission]);
+    }
+
+    function hasAnyPermission(tenantId, permissions) {
+      if (isSuperAdmin()) return true;
+      if (!hasTenantAccess(tenantId)) return false;
+      let userData = getUserData();
+      return userData.permissions.hasAny(permissions);
+    }
+
+    function isTenantOwner(tenantId) {
+      if (isSuperAdmin()) return true;
+      if (!isSignedIn()) return false;
+      let tenant = get(/databases/$(database)/documents/tenants/$(tenantId)).data;
+      return tenant.ownerId == request.auth.uid;
+    }
+
+    function canManageTenant(tenantId) {
+      return isSuperAdmin() || isTenantOwner(tenantId) || hasPermission(tenantId, 'manage_tenant');
+    }
+
+    function canManageSite(siteId) {
+      let site = get(/databases/$(database)/documents/sites/$(siteId)).data;
+      return canManageTenant(site.tenantId);
+    }
+
+    function canAccessModule(tenantId, moduleId) {
+      if (isSuperAdmin()) return true;
+      let module = get(/databases/$(database)/documents/tenants/$(tenantId)/modules/$(moduleId)).data;
+      return module != null && module.status == 'active';
+    }
+
+    function validateRequiredFields(data, fields) {
+      return fields.hasAll(data.keys());
+    }
+
+    function isValidTenantData(data) {
+      let required = ['ownerId', 'name', 'slug', 'giro', 'plan', 'status', 'branding', 'settings', 'metadata'];
+      return validateRequiredFields(data, required);
+    }
+
+    function isValidSiteData(data) {
+      let required = ['tenantId', 'templateId', 'name', 'status', 'pages', 'globalStyles', 'seo', 'analytics', 'publishing'];
+      return validateRequiredFields(data, required);
+    }
+
+    function isValidTemplateData(data) {
+      let required = ['giro', 'name', 'description', 'thumbnail', 'blocks', 'globalStyles', 'requiredModules'];
+      return validateRequiredFields(data, required);
+    }
+
+    function isValidUserProfileData(data) {
+      let required = ['uid', 'email', 'displayName', 'role', 'permissions', 'preferences'];
+      return validateRequiredFields(data, required);
+    }
+
+    // ============================================
+    // ROOT COLLECTIONS
+    // ============================================
+
+    // TENANTS - Negocios/Clientes
+    match /tenants/{tenantId} {
+      allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+      allow create: if isSignedIn() && isSuperAdmin() && isValidTenantData(request.resource.data);
+      allow update: if isSignedIn() && canManageTenant(tenantId) && isValidTenantData(request.resource.data);
+      allow delete: if isSuperAdmin();
+
+      // Subcolecciones del tenant
+      match /sites/{siteId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow create: if isSignedIn() && canManageTenant(tenantId) && isValidSiteData(request.resource.data);
+        allow update: if isSignedIn() && canManageTenant(tenantId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
+      match /users/{userId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow create: if isSignedIn() && canManageTenant(tenantId);
+        allow update: if isSignedIn() && (canManageTenant(tenantId) || request.auth.uid == userId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
+      match /modules/{moduleId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow create: if isSignedIn() && canManageTenant(tenantId);
+        allow update: if isSignedIn() && canManageTenant(tenantId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
+      match /customers/{customerId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId) || request.auth.uid == customerId);
+        allow create: if isSignedIn() && (hasTenantAccess(tenantId) || request.auth.uid == customerId);
+        allow update: if isSignedIn() && (canManageTenant(tenantId) || request.auth.uid == customerId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
+      match /staff/{staffId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow create: if isSignedIn() && canManageTenant(tenantId);
+        allow update: if isSignedIn() && (canManageTenant(tenantId) || request.auth.uid == staffId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
+      // Colecciones específicas de giro (restaurante, gimnasio, etc.)
+      match /{collection}/{docId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow write: if isSignedIn() && canManageTenant(tenantId);
+      }
+    }
+
+    // USERS - Perfiles globales de usuario
+    match /users/{userId} {
+      allow read: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId);
+      allow create: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId) && isValidUserProfileData(request.resource.data);
+      allow update: if isSignedIn() && (isSuperAdmin() || request.auth.uid == userId);
+      allow delete: if isSuperAdmin();
+    }
+
+    // SITES - Sitios web (acceso global para SuperAdmin)
+    match /sites/{siteId} {
+      allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(resource.data.tenantId));
+      allow create: if isSignedIn() && isSuperAdmin() && isValidSiteData(request.resource.data);
+      allow update: if isSignedIn() && canManageSite(siteId);
+      allow delete: if isSignedIn() && canManageSite(siteId);
+    }
+
+    // TEMPLATES - Plantillas del sistema
+    match /templates/{templateId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isSuperAdmin() && isValidTemplateData(request.resource.data);
+      allow update: if isSignedIn() && isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    // GIRO DEFINITIONS - Definiciones de giros/nichos
+    match /giroDefinitions/{giroId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // MODULE REGISTRY - Registro de módulos SaaS
+    match /moduleRegistry/{moduleId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // DELIVERIES - Entregas de sitios del SuperAdmin a clientes
+    match /deliveries/{deliveryId} {
+      allow read: if isSignedIn() && (isSuperAdmin() ||
+        hasTenantAccess(resource.data.fromTenantId) ||
+        hasTenantAccess(resource.data.toTenantId));
+      allow create: if isSignedIn() && isSuperAdmin();
+      allow update: if isSignedIn() && isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    // ACTIVITY LOG - Log de actividad global
+    match /activityLog/{logId} {
+      allow read: if isSignedIn() && (isSuperAdmin() ||
+        (resource.data.tenantId != null && hasTenantAccess(resource.data.tenantId)) ||
+        resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn();
+      allow update, delete: if false; // Inmutable
+    }
+
+    // SYSTEM SETTINGS - Configuración global (singleton)
+    match /systemSettings/{settingId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // MEDIA - Archivos subidos
+    match /media/{mediaId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (isSuperAdmin() || request.auth.uid == resource.data.uploadedBy);
+      allow delete: if isSignedIn() && (isSuperAdmin() || request.auth.uid == resource.data.uploadedBy);
+    }
+
+    // ANALYTICS - Eventos de analytics
+    match /analytics/{eventId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    // NOTIFICATIONS - Notificaciones del sistema
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (isSuperAdmin() ||
+        resource.data.recipients.hasAny(['all', 'super_admins', "tenant:$(getUserTenantId())", request.auth.uid]));
+      allow create: if isSignedIn() && isSuperAdmin();
+      allow update: if isSignedIn() && (isSuperAdmin() || request.auth.uid in resource.data.readBy);
+      allow delete: if isSuperAdmin();
+    }
+
+    // WEBHOOKS - Webhooks por tenant
+    match /webhooks/{webhookId} {
+      allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(resource.data.tenantId));
+      allow create: if isSignedIn() && (isSuperAdmin() || canManageTenant(request.resource.data.tenantId));
+      allow update: if isSignedIn() && (isSuperAdmin() || canManageTenant(resource.data.tenantId));
+      allow delete: if isSignedIn() && (isSuperAdmin() || canManageTenant(resource.data.tenantId));
+    }
+
+    // AUDIT LOGS - Logs de auditoría (inmutables)
+    match /auditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    // ============================================
+    // DEFAULT DENY
+    // ============================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
