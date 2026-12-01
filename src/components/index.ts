@@ -29,5 +29,14 @@ export type {
   CardFooterProps,
 } from './ui/Card';
 
+// Layouts compartidos
+export { AppShell } from './layout/AppShell';
+export type { AppShellProps, AppShellNavItem } from './layout/AppShell';
+
+// Secciones de landing
+export { PanelsSection } from './landing/PanelsSection';
+export { VisitsChart } from './landing/VisitsChart';
+export type { VisitsChartProps } from './landing/VisitsChart';
+
 // Re-export design system utilities
 export * from '@/core/design-system';

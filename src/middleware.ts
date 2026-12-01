@@ -27,6 +27,8 @@ const PUBLIC_ROUTES = [
 const PUBLIC_PREFIXES = [
   '/plantilla',
   '/giro',
+  '/admin',
+  '/landing-panel',
   '/_next',
   '/static',
   '/images',

@@ -78,6 +78,7 @@ export interface NotificationSettings {
 }
 
 export interface TenantMetadata {
+  tagline?: string;              // Lema / frase corta del negocio
   websiteUrl?: string;           // URL del sitio publicado
   customDomain?: string;
   analyticsId?: string;

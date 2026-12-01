@@ -16,11 +16,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://work2job.com'),
   title: {
-    default: 'Work2Job - Sitios web con SaaS especializado por giro | Trabajando juntos',
+    default: 'Work2Job - Landing pages para tu negocio | Trabajando juntos',
     template: '%s | Work2Job',
   },
-  description: 'Plataforma multi-tenant que combina sitios web profesionales con software SaaS especializado para tu giro de negocio. Restaurantes, gimnasios, clínicas, salones y más.',
-  keywords: ['SaaS multi-tenant', 'sitios web', 'restaurantes', 'gimnasios', 'clinicas', 'salones de belleza', 'software especializado', 'Work2Job'],
+  description: 'Work2Job crea landing pages para negocios que solo necesitan presencia web. Configura tu logo, nombre y lema, revisa tu suscripción y consulta la analítica de visitas.',
+  keywords: ['landing page', 'página web para negocios', 'presencia web', 'panel de negocio', 'analítica de visitas', 'Work2Job'],
   authors: [{ name: 'Work2Job' }],
   creator: 'Work2Job',
   publisher: 'Work2Job',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     url: 'https://work2job.com',
     siteName: 'Work2Job',
     title: 'Work2Job - Trabajando juntos',
-    description: 'Sitios web con SaaS especializado por giro de negocio',
+    description: 'Landing pages con panel de negocio, suscripción y analítica de visitas',
     images: [
       {
         url: '/og-image.png',
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Work2Job - Trabajando juntos',
-    description: 'Sitios web con SaaS especializado por giro de negocio',
+    description: 'Landing pages con panel de negocio, suscripción y analítica de visitas',
     images: ['/og-image.png'],
   },
 };

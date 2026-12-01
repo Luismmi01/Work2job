@@ -9,6 +9,9 @@ export * from './plantilla-base';
 // Módulos por giro
 export * from './restaurante';
 
+// Módulo ligero solo página web (landing)
+export * from './landing-page';
+
 // Placeholder exports para futuros módulos
 // export * from './gimnasio';
 // export * from './clinica';

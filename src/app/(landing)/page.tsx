@@ -6,6 +6,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ArrowRight, Check } from 'lucide-react';
+import { PanelsSection } from '@/components/landing/PanelsSection';
 
 // ============================================
 // DATA
@@ -13,114 +14,57 @@ import { ArrowUpRight, ArrowRight, Check } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Plataforma', href: '#plataforma' },
-  { label: 'Giros', href: '#giros' },
-  { label: 'Diseño', href: '#diseno' },
+  { label: 'Paneles', href: '#paneles' },
   { label: 'Precios', href: '#precios' },
-];
-
-const GIROS = [
-  {
-    number: '01',
-    name: 'Restaurantes',
-    description: 'Menú digital, pedidos, mesas, reservas, cocina e inventario.',
-    features: ['POS integrado', 'Reservas online', 'Pantalla de cocina'],
-  },
-  {
-    number: '02',
-    name: 'Gimnasios',
-    description: 'Membresías, clases, reservas, control de acceso y CRM.',
-    features: ['Gestión de socios', 'Clases y horarios', 'Cobro recurrente'],
-  },
-  {
-    number: '03',
-    name: 'Clínicas',
-    description: 'Historia clínica, citas, recetas, telemedicina y facturación.',
-    features: ['Expediente digital', 'Agenda médica', 'Telemedicina'],
-  },
-  {
-    number: '04',
-    name: 'Salones',
-    description: 'Citas, catálogo de servicios, fidelización y punto de venta.',
-    features: ['Agenda online', 'Catálogo de servicios', 'Recordatorios'],
-  },
-  {
-    number: '05',
-    name: 'Hoteles',
-    description: 'Reservas, habitaciones, housekeeping, POS y channel manager.',
-    features: ['Motor de reservas', 'Gestión de habitaciones', 'Channel manager'],
-  },
-  {
-    number: '06',
-    name: 'Inmobiliarias',
-    description: 'Propiedades, CRM, visitas, contratos y portal de propietarios.',
-    features: ['Portal de propiedades', 'CRM de clientes', 'Contratos digitales'],
-  },
 ];
 
 const FEATURES = [
   {
     number: '01',
-    title: 'Sitio web y SaaS en una sola entrega',
-    description: 'Tu presencia digital y la operación de tu negocio llegan juntas. Sin integraciones pendientes ni proveedores separados.',
+    title: 'Tu landing page con tu marca',
+    description: 'Logo, nombre y lema en una página web profesional, lista para presentar tu negocio en internet.',
   },
   {
     number: '02',
-    title: 'Aislamiento total por negocio',
-    description: 'Arquitectura multi-tenant con datos separados, reglas de acceso por rol y seguridad desde la base.',
+    title: 'Un panel simple de usar',
+    description: 'Sin herramientas complicadas. Configura los datos de tu negocio y revisa tu suscripción desde un solo lugar.',
   },
   {
     number: '03',
-    title: 'Entrega en minutos, no semanas',
-    description: 'El equipo de Work2Job configura, hereda y entrega el sitio y los módulos del giro listos para operar.',
+    title: 'Analítica de visitas',
+    description: 'Consulta cuántas personas entraron a tu página hoy, en los últimos 7 días y durante el último mes.',
   },
   {
     number: '04',
-    title: 'Diseño que representa tu marca',
-    description: 'Plantillas editoriales, tipografía sólida y un sistema visual consistente en cada punto de contacto.',
+    title: 'Crece cuando quieras',
+    description: 'Empezamos con presencia web. Nuevos paneles se irán habilitando y verás aquí los que estén disponibles.',
   },
 ];
 
-const TEMPLATES = [
-  { name: 'Restaurante', description: 'Carta, reservas y pedidos', tone: 'bg-navy-950' },
-  { name: 'Gimnasio', description: 'Membresías y clases', tone: 'bg-navy-900' },
-  { name: 'Clínica', description: 'Citas y expediente', tone: 'bg-navy-800' },
+const PLAN_INCLUDES = [
+  'Landing page con logo, nombre y lema',
+  'Panel de negocio',
+  'Analítica de visitas',
+  'Suscripción desde el panel',
+  'Editor web (próximamente)',
 ];
 
 const PLANS = [
   {
-    name: 'Starter',
-    price: '0',
-    description: 'Para empezar tu presencia digital.',
-    features: ['1 sitio web', 'Plantillas base', 'SSL incluido', 'Analítica básica', 'Soporte por correo'],
-    cta: 'Empezar gratis',
-    href: '/auth/register',
-    featured: false,
-  },
-  {
-    name: 'Professional',
-    price: '49',
-    description: 'Para negocios que ya están operando.',
-    features: ['5 sitios web', 'Módulo SaaS de tu giro', 'Reservas y pedidos online', 'Dominio personalizado', 'Analítica avanzada', 'Soporte prioritario'],
-    cta: 'Comenzar',
+    name: 'Presencia Web',
+    price: 'Por definir',
+    description: 'Para negocios que solo necesitan una página web profesional.',
+    features: PLAN_INCLUDES,
+    cta: 'Crear mi cuenta',
     href: '/auth/register',
     featured: true,
-  },
-  {
-    name: 'Enterprise',
-    price: '199',
-    description: 'Para empresas y agencias.',
-    features: ['Sitios ilimitados', 'Todos los módulos SaaS', 'Multi-sede', 'SLA 99.9%', 'SSO / SAML', 'Account manager'],
-    cta: 'Contactar ventas',
-    href: '/contact',
-    featured: false,
   },
 ];
 
 const FOOTER_LINKS = {
   Producto: [
     { label: 'Plataforma', href: '#plataforma' },
-    { label: 'Giros', href: '#giros' },
-    { label: 'Diseño', href: '#diseno' },
+    { label: 'Paneles', href: '#paneles' },
     { label: 'Precios', href: '#precios' },
   ],
   Empresa: [
@@ -181,7 +125,7 @@ function Header() {
     <header className="sticky top-0 z-50">
       <div className="bg-navy-950 text-white">
         <p className="container-page py-2 text-center text-[10px] font-medium uppercase tracking-[0.24em] text-white">
-          Sitio web + software para tu giro. Entrega en minutos.
+          Tu página web profesional, sin complicaciones.
         </p>
       </div>
 
@@ -241,25 +185,23 @@ function Hero() {
         <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
             <div className="animate-rise">
-              <Eyebrow inverse>Plataforma multi-tenant</Eyebrow>
+              <Eyebrow inverse>Presencia web para tu negocio</Eyebrow>
             </div>
 
             <h1
               id="hero-title"
               className="animate-rise anim-delay-1 mt-6 text-[clamp(3.4rem,8.4vw,7.4rem)] font-black uppercase leading-[0.86] tracking-[-0.05em] text-white"
             >
-              No solo
+              Tu negocio.
               <br />
-              una web.
+              En internet.
               <br />
-              <span className="text-accent-400">Tu negocio</span>
-              <br />
-              completo.
+              <span className="text-accent-400">Sin complicaciones.</span>
             </h1>
 
             <p className="animate-rise anim-delay-2 mt-6 max-w-xl text-base leading-relaxed text-white sm:text-lg">
-              Work2Job une un sitio web profesional con el software exacto que tu giro necesita para
-              operar. Reservas, pedidos, inventario y clientes, desde el primer día.
+              Work2Job crea la landing page de tu negocio y te da un panel simple para configurar
+              tu marca, revisar tu suscripción y ver cuántas personas visitan tu página.
             </p>
 
             <div className="animate-rise anim-delay-3 mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -267,19 +209,19 @@ function Hero() {
                 href="/auth/register"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-4 text-xs font-bold uppercase tracking-[0.14em] text-navy-950 transition-colors hover:bg-navy-100"
               >
-                Empezar gratis
+                Crear mi cuenta
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="#plataforma"
+                href="#paneles"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-4 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:border-white hover:bg-white/5"
               >
-                Ver la plataforma
+                Ver paneles
               </Link>
             </div>
 
             <p className="animate-rise anim-delay-4 mt-5 text-[11px] uppercase tracking-[0.18em] text-white">
-              Sin tarjeta de crédito · Configuración en 5 minutos
+              Panel de demostración disponible · Configuración en 5 minutos
             </p>
           </div>
 
@@ -294,7 +236,7 @@ function Hero() {
                       <span className="h-2 w-2 rounded-full bg-navy-200" />
                     </div>
                     <span className="text-[9px] font-medium uppercase tracking-[0.16em] text-navy-400">
-                      work2job / panel
+                      work2job / landing
                     </span>
                   </div>
 
@@ -313,14 +255,14 @@ function Hero() {
                       <div className="flex items-end justify-between">
                         <div>
                           <p className="text-[8px] font-semibold uppercase tracking-[0.18em] text-navy-400">
-                            Ingresos de hoy
+                            Visitas de hoy
                           </p>
                           <p className="mt-1 text-2xl font-black tracking-[-0.04em] text-navy-950">
-                            $12,480
+                            128
                           </p>
                         </div>
                         <span className="rounded-full bg-accent-100 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-accent-800">
-                          +18.4%
+                          En vivo
                         </span>
                       </div>
 
@@ -337,15 +279,15 @@ function Hero() {
                       <div className="mt-4 grid grid-cols-2 gap-2">
                         <div className="rounded-lg border border-navy-100 p-3">
                           <p className="text-[8px] uppercase tracking-[0.14em] text-navy-400">
-                            Reservas
+                            Últimos 7 días
                           </p>
-                          <p className="mt-1 text-lg font-bold text-navy-950">24</p>
+                          <p className="mt-1 text-lg font-bold text-navy-950">842</p>
                         </div>
                         <div className="rounded-lg border border-navy-100 p-3">
                           <p className="text-[8px] uppercase tracking-[0.14em] text-navy-400">
-                            Clientes
+                            Último mes
                           </p>
-                          <p className="mt-1 text-lg font-bold text-navy-950">1,208</p>
+                          <p className="mt-1 text-lg font-bold text-navy-950">3,196</p>
                         </div>
                       </div>
                     </div>
@@ -354,7 +296,7 @@ function Hero() {
               </div>
 
               <div className="absolute -bottom-5 -left-4 rounded-full bg-accent-500 px-4 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-navy-950 sm:-left-6">
-                Listo para operar
+                Tu web, lista
               </div>
             </div>
           </div>
@@ -364,10 +306,10 @@ function Hero() {
       <div className="border-t border-white/10">
         <div className="container-page reveal grid grid-cols-2 gap-6 py-6 sm:grid-cols-4">
           {[
-            ['06', 'Giros especializados'],
-            ['5 min', 'Tiempo de entrega'],
-            ['99.9%', 'Disponibilidad'],
-            ['24/7', 'Operación continua'],
+            ['01', 'Panel disponible'],
+            ['5 min', 'Configuración inicial'],
+            ['Por definir', 'Costo del plan'],
+            ['Pronto', 'Nuevos paneles'],
           ].map(([value, label]) => (
             <div key={label}>
               <p className="text-2xl font-black tracking-[-0.04em] text-white sm:text-3xl">{value}</p>
@@ -399,13 +341,13 @@ function Manifesto() {
             >
               Una plataforma.
               <br />
-              Seis formas de operar.
+              Tu web lista.
             </h2>
           </div>
           <div className="lg:col-span-4">
             <p className="max-w-sm text-sm leading-relaxed text-navy-600 sm:text-base">
-              No es software genérico adaptado a tu industria. Es un sistema construido para la
-              operación real de tu giro, con la misma identidad visual en el sitio y en el panel.
+              Sin software genérico ni herramientas que no necesitas. Un panel claro para tu
+              presencia web, con tu identidad y la información de tu negocio.
             </p>
           </div>
         </div>
@@ -438,149 +380,6 @@ function Manifesto() {
 }
 
 // ============================================
-// GIROS
-// ============================================
-
-function Giros() {
-  return (
-    <section id="giros" className="bg-navy-50 py-12 sm:py-16 lg:py-20" aria-labelledby="giros-title">
-      <div className="container-page reveal">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Eyebrow>Especialización</Eyebrow>
-            <h2
-              id="giros-title"
-              className="mt-5 text-[clamp(2.6rem,5.6vw,5rem)] font-black uppercase leading-[0.9] tracking-[-0.045em] text-navy-950"
-            >
-              Hecho para
-              <br />
-              tu giro.
-            </h2>
-          </div>
-          <Link
-            href="/giros"
-            className="inline-flex items-center gap-2 self-start text-[11px] font-bold uppercase tracking-[0.18em] text-navy-950 hover:underline sm:self-auto"
-          >
-            Ver todos los giros
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-px overflow-hidden border border-navy-200 bg-navy-200 sm:grid-cols-2 lg:grid-cols-3">
-          {GIROS.map((giro) => (
-            <Link
-              key={giro.number}
-              href={`/giro/${giro.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`}
-              className="group flex min-h-[260px] flex-col bg-white p-6 transition-colors duration-300 hover:bg-navy-950 hover-lift"
-            >
-              <div className="flex items-start justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-navy-400 transition-colors group-hover:text-white">
-                  {giro.number}
-                </span>
-                <ArrowUpRight
-                  className="h-5 w-5 text-navy-300 transition-colors group-hover:text-accent-400"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <h3 className="mt-8 text-3xl font-black uppercase tracking-[-0.04em] text-navy-950 transition-colors group-hover:text-white">
-                {giro.name}
-              </h3>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-navy-600 transition-colors group-hover:text-white">
-                {giro.description}
-              </p>
-
-              <ul className="mt-auto space-y-1.5 pt-6" role="list">
-                {giro.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.1em] text-navy-500 transition-colors group-hover:text-white"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-accent-500" aria-hidden="true" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ============================================
-// SHOWCASE / DESIGN
-// ============================================
-
-function Showcase() {
-  return (
-    <section id="diseno" className="bg-white py-12 sm:py-16 lg:py-20" aria-labelledby="design-title">
-      <div className="container-page reveal">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <Eyebrow>Sistema de diseño</Eyebrow>
-            <h2
-              id="design-title"
-              className="mt-5 text-[clamp(2.6rem,5.6vw,5rem)] font-black uppercase leading-[0.9] tracking-[-0.045em] text-navy-950"
-            >
-              Tu marca.
-              <br />
-              Sin ruido.
-            </h2>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="max-w-sm text-sm leading-relaxed text-navy-600 sm:text-base">
-              Tipografía sólida, retícula estricta y un solo acento de color. Plantillas que se
-              adaptan a tu negocio sin perder claridad ni velocidad.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {TEMPLATES.map((template, index) => (
-            <article key={template.name} className="group">
-              <div
-                className={`relative flex aspect-[4/5] flex-col justify-between overflow-hidden ${template.tone} p-6 text-white hover-lift`}
-              >
-                <div className="flex items-start justify-between">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
-                    Plantilla / 0{index + 1}
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-accent-400" aria-hidden="true" />
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
-                    Work2Job
-                  </p>
-                  <p className="mt-2 text-4xl font-black uppercase leading-[0.9] tracking-[-0.04em]">
-                    {template.name}
-                  </p>
-                  <p className="mt-3 text-xs uppercase tracking-[0.14em] text-white/60">
-                    {template.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-white/15 pt-4">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
-                    Ver diseño
-                  </span>
-                  <ArrowUpRight
-                    className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ============================================
 // PRICING
 // ============================================
 
@@ -599,12 +398,12 @@ function Pricing() {
             pequeñas.
           </h2>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-navy-600 sm:text-base">
-            Todos los planes incluyen sitio web, SSL y la base para operar. Elige según el tamaño de
-            tu negocio y cambia cuando quieras.
+            Un solo plan de presencia web. El costo se definirá pronto; mientras tanto puedes
+            explorar el panel de demostración con datos de ejemplo.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:max-w-xl">
           {PLANS.map((plan) => (
             <article
               key={plan.name}
@@ -638,7 +437,7 @@ function Pricing() {
               </p>
 
               <div className="mt-5 flex items-end gap-1">
-                <span className="text-5xl font-black tracking-[-0.05em]">${plan.price}</span>
+                <span className="text-5xl font-black tracking-[-0.05em]">{plan.price}</span>
                 <span
                   className={`pb-1 text-[11px] font-medium uppercase tracking-[0.14em] ${
                     plan.featured ? 'text-white' : 'text-navy-500'
@@ -705,8 +504,8 @@ function CallToAction() {
           </div>
           <div className="lg:col-span-4">
             <p className="text-sm leading-relaxed text-white sm:text-base">
-              Crea tu cuenta, elige tu giro y deja que Work2Job prepare el sitio y el software. Sin
-              tarjeta de crédito.
+              Crea tu cuenta y configura tu landing page con tu logo, nombre y lema. Un panel simple
+              para tu presencia web, con analítica de visitas incluida.
             </p>
             <div className="mt-6 flex flex-col gap-3">
               <Link
@@ -717,10 +516,10 @@ function CallToAction() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/contact"
+                href="#paneles"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-4 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:border-white"
               >
-                Hablar con ventas
+                Ver paneles
               </Link>
             </div>
           </div>
@@ -747,8 +546,8 @@ function Footer() {
               <Wordmark inverse />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white">
-              Sitios web y software especializado por giro. Trabajando juntos para que{' '}
-              <span className="text-accent-400">tu negocio</span> opere mejor.
+              Landing pages para negocios que quieren presencia web. Trabajando juntos para que{' '}
+              <span className="text-accent-400">tu negocio</span> esté en internet.
             </p>
           </div>
 
@@ -798,9 +597,8 @@ export default function LandingPage() {
       <Header />
       <main id="main-content">
         <Hero />
+        <PanelsSection />
         <Manifesto />
-        <Giros />
-        <Showcase />
         <Pricing />
         <CallToAction />
       </main>
