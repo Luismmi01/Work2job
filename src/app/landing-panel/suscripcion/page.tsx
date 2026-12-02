@@ -7,9 +7,18 @@
 
 import React, { useState } from 'react';
 import { useDemoLandingBusiness } from '@/core/demo/landing-demo';
+import { registerPayment, formatPrice, formatStoreDate, addBillingCycle, toDateOnly } from '@/core/admin/business-store';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { CreditCard, CheckCircle2, Clock, ShieldCheck, Receipt, FlaskConical } from 'lucide-react';
+import {
+  CreditCard,
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  Receipt,
+  FlaskConical,
+  AlertTriangle,
+} from 'lucide-react';
 
 const PLAN_INCLUDES = [
   'Página web tipo landing page',
@@ -24,6 +33,16 @@ export default function LandingSubscriptionPage() {
 
   const isActive = business.status === 'active';
   const cycleLabel = business.billingCycle === 'yearly' ? 'Anual' : 'Mensual';
+  const billing = business.billingState;
+
+  const handlePay = () => {
+    if (!business.id) return;
+    registerPayment(business.id);
+    const nextCutoff = formatStoreDate(
+      toDateOnly(addBillingCycle(new Date(), business.billingCycle))
+    );
+    setNotice(`Pago registrado. Tu siguiente corte será el ${nextCutoff}.`);
+  };
 
   return (
     <div className="space-y-6">
@@ -72,17 +91,34 @@ export default function LandingSubscriptionPage() {
               <div>
                 <p className="text-sm text-navy-600">Costo de la suscripción</p>
                 <p className="mt-1 text-2xl font-bold text-navy-950">
-                  Por definir
+                  {formatPrice(business.price, 'MXN')}
                   <span className="ml-2 text-sm font-medium text-navy-500">
                     / {cycleLabel.toLowerCase()}
                   </span>
                 </p>
               </div>
               <span className="rounded-full border border-navy-200 bg-white px-3 py-1 text-xs font-medium text-navy-600">
-                Precio configurable próximamente
+                Precio configurado por Work2Job
               </span>
             </div>
+            <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              <p className="text-navy-600">
+                Fecha de corte: <strong className="text-navy-950">{formatStoreDate(billing.cutoffDate)}</strong>
+              </p>
+              <p className="text-navy-600">
+                Suspensión: <strong className="text-navy-950">{formatStoreDate(billing.suspensionDate)}</strong>
+              </p>
+            </div>
           </div>
+
+          {billing.phase === 'warning' && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+              El corte ya pasó. El servicio se suspenderá el{' '}
+              {formatStoreDate(billing.suspensionDate)}, 4 días después del corte, si no se
+              registra el pago.
+            </div>
+          )}
 
           <ul className="mt-6 grid gap-2 sm:grid-cols-2">
             {PLAN_INCLUDES.map((item) => (
@@ -94,16 +130,13 @@ export default function LandingSubscriptionPage() {
           </ul>
 
           <div className="mt-6 border-t border-navy-100 pt-5">
-            <Button
-              leftIcon={<CreditCard className="h-4 w-4" />}
-              onClick={() =>
-                setNotice(
-                  'La pasarela de pago se configurará próximamente. Cuando esté lista podrás pagar tu suscripción desde aquí.'
-                )
-              }
-            >
+            <Button leftIcon={<CreditCard className="h-4 w-4" />} onClick={handlePay}>
               Pagar suscripción
             </Button>
+            <p className="mt-2 text-xs text-navy-500">
+              Pago simulado para esta demostración. Al pagar se reactiva el panel y se calcula el
+              siguiente corte.
+            </p>
             {notice && (
               <p
                 className="mt-3 flex items-start gap-2 rounded-lg border border-navy-200 bg-navy-50 p-3 text-sm text-navy-700"
@@ -122,9 +155,21 @@ export default function LandingSubscriptionPage() {
             <h2 className="font-semibold text-navy-950">Historial de pagos</h2>
           </div>
           <div className="mt-4 rounded-xl border border-dashed border-navy-200 p-6 text-center">
-            <p className="text-sm text-navy-500">
-              Aún no hay pagos registrados. Aquí verás tus recibos cuando se habilite la pasarela.
-            </p>
+            {business.lastPaymentAt ? (
+              <div className="space-y-1 text-sm text-navy-600">
+                <p className="font-medium text-navy-950">
+                  Último pago: {formatStoreDate(toDateOnly(new Date(business.lastPaymentAt)))}
+                </p>
+                <p>
+                  Monto: {formatPrice(business.price, 'MXN')} · {cycleLabel.toLowerCase()}
+                </p>
+                <p>Próximo corte: {formatStoreDate(billing.cutoffDate)}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-navy-500">
+                Aún no hay pagos registrados. Al pagar verás aquí el resumen de tu suscripción.
+              </p>
+            )}
           </div>
         </Card>
       </div>

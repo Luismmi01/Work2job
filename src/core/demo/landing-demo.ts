@@ -1,87 +1,123 @@
 /**
  * Work2Job - Landing Demo Store
- * Datos de ejemplo del panel Landing. Se guardan en el navegador para que
- * el panel funcione como demostración sin requerir autenticación.
+ * Puente entre el panel Landing y el registro de negocios del admin.
+ * El negocio "activo" es el que se muestra en /landing-panel; el admin puede
+ * cambiar cuál está activo desde /admin/negocios.
  */
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import {
+  BILLING_GRACE_DAYS,
+  getBillingState,
+  resetAdminStore,
+  updateBusiness,
+  useAdminStore,
+  WORK2JOB_WEBSITE,
+  type BillingCycle,
+  type BillingState,
+  type BusinessAccountStatus,
+  type ManagedBusiness,
+} from '@/core/admin/business-store';
+
+export { BILLING_GRACE_DAYS, WORK2JOB_WEBSITE };
+export type { BillingState };
 
 export interface DemoLandingBusiness {
+  id: string;
+  email: string;
+  panelId: string;
   name: string;
   tagline: string;
   logo?: string;
+  phone?: string;
+  address?: string;
   status: 'active' | 'pending_setup';
-  billingCycle: 'monthly' | 'yearly';
+  accountStatus: BusinessAccountStatus;
+  billingCycle: BillingCycle;
   websiteUrl?: string;
+  price: number;
+  cutoffDate: string;
+  lastPaymentAt?: string;
+  billingState: BillingState;
 }
 
-export const DEMO_LANDING_BUSINESS: DemoLandingBusiness = {
-  name: 'Café La Esquina',
-  tagline: 'Café de especialidad y panadería artesanal, hecho con amor.',
-  logo: undefined,
-  status: 'active',
+function mapBusiness(business: ManagedBusiness): DemoLandingBusiness {
+  return {
+    id: business.id,
+    email: business.email,
+    panelId: business.panelId,
+    name: business.branding.name,
+    tagline: business.branding.tagline,
+    logo: business.branding.logo,
+    phone: business.branding.phone,
+    address: business.branding.address,
+    status: business.status,
+    accountStatus: business.accountStatus,
+    billingCycle: business.billing.cycle,
+    websiteUrl: business.branding.websiteUrl,
+    price: business.billing.price,
+    cutoffDate: business.billing.cutoffDate,
+    lastPaymentAt: business.billing.lastPaymentAt,
+    billingState: getBillingState(business.billing),
+  };
+}
+
+const EMPTY_BUSINESS: DemoLandingBusiness = {
+  id: '',
+  email: '',
+  panelId: 'landing',
+  name: 'Tu negocio',
+  tagline: '',
+  status: 'pending_setup',
+  accountStatus: 'invited',
   billingCycle: 'monthly',
-  websiteUrl: 'https://cafelaesquina.work2job.com',
+  price: 0,
+  cutoffDate: '',
+  billingState: {
+    phase: 'ok',
+    cutoffDate: '',
+    suspensionDate: '',
+    daysUntilCutoff: 0,
+    daysUntilSuspension: 0,
+  },
 };
 
-const STORAGE_KEY = 'w2j.demo.landing-business.v1';
-const CHANGE_EVENT = 'w2j:demo-landing-change';
-
-export function readDemoLandingBusiness(): DemoLandingBusiness {
-  if (typeof window === 'undefined') return DEMO_LANDING_BUSINESS;
-
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEMO_LANDING_BUSINESS;
-    return { ...DEMO_LANDING_BUSINESS, ...(JSON.parse(raw) as Partial<DemoLandingBusiness>) };
-  } catch {
-    return DEMO_LANDING_BUSINESS;
-  }
-}
-
-export function writeDemoLandingBusiness(patch: Partial<DemoLandingBusiness>): void {
-  if (typeof window === 'undefined') return;
-
-  const next = { ...readDemoLandingBusiness(), ...patch };
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
-  } catch {
-    // El logo puede exceder el espacio disponible; la UI mostrará el error.
-    throw new Error('No hay espacio suficiente para guardar los datos de demostración.');
-  }
-}
-
-export function resetDemoLandingBusiness(): void {
-  if (typeof window === 'undefined') return;
-  window.localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
-}
-
 export function useDemoLandingBusiness() {
-  const [business, setBusiness] = useState<DemoLandingBusiness>(DEMO_LANDING_BUSINESS);
+  const { activeBusiness } = useAdminStore();
 
-  useEffect(() => {
-    const sync = () => setBusiness(readDemoLandingBusiness());
-    sync();
-    window.addEventListener('storage', sync);
-    window.addEventListener(CHANGE_EVENT, sync);
-    return () => {
-      window.removeEventListener('storage', sync);
-      window.removeEventListener(CHANGE_EVENT, sync);
-    };
-  }, []);
+  const business = useMemo(
+    () => (activeBusiness ? mapBusiness(activeBusiness) : EMPTY_BUSINESS),
+    [activeBusiness]
+  );
 
-  const update = useCallback((patch: Partial<DemoLandingBusiness>) => {
-    writeDemoLandingBusiness(patch);
-    setBusiness(readDemoLandingBusiness());
-  }, []);
+  const update = useCallback(
+    (patch: Partial<DemoLandingBusiness>) => {
+      if (!activeBusiness) return;
+      updateBusiness(activeBusiness.id, {
+        status: patch.status,
+        accountStatus: patch.accountStatus,
+        branding: {
+          name: patch.name,
+          tagline: patch.tagline,
+          logo: patch.logo,
+          phone: patch.phone,
+          address: patch.address,
+          websiteUrl: patch.websiteUrl,
+        },
+        billing: {
+          ...(patch.billingCycle ? { cycle: patch.billingCycle } : {}),
+          ...(typeof patch.price === 'number' ? { price: patch.price } : {}),
+          ...(patch.cutoffDate ? { cutoffDate: patch.cutoffDate } : {}),
+        },
+      });
+    },
+    [activeBusiness]
+  );
 
   const reset = useCallback(() => {
-    resetDemoLandingBusiness();
-    setBusiness(readDemoLandingBusiness());
+    resetAdminStore();
   }, []);
 
   return { business, update, reset };

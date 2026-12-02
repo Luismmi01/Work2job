@@ -28,6 +28,8 @@ export default function LandingBusinessPage() {
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [logo, setLogo] = useState<string | undefined>(undefined);
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
 
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -36,6 +38,8 @@ export default function LandingBusinessPage() {
     setName(business.name || '');
     setTagline(business.tagline || '');
     setLogo(business.logo);
+    setPhone(business.phone || '');
+    setAddress(business.address || '');
   }, [business]);
 
   const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,7 +76,7 @@ export default function LandingBusinessPage() {
     }
 
     try {
-      update({ name: name.trim(), tagline: tagline.trim(), logo });
+      update({ name: name.trim(), tagline: tagline.trim(), logo, phone: phone.trim(), address: address.trim() });
       setSaved(true);
     } catch {
       setError('No se pudieron guardar los datos. El navegador no tiene espacio disponible.');
@@ -154,6 +158,20 @@ export default function LandingBusinessPage() {
             placeholder="Ej. El mejor café de la ciudad, hecho con amor."
             maxLength={120}
             helperText={`${tagline.length}/120 caracteres`}
+          />
+
+          <Input
+            label="Teléfono del negocio"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="+52 55 1234 5678"
+          />
+
+          <Input
+            label="Dirección del negocio"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            placeholder="Calle, número, ciudad"
           />
 
           {error && (

@@ -13,11 +13,12 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { auth } from '@/core/auth/firebase-auth';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { findBusinessByEmail } from '@/core/admin/business-store';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, KeyRound } from 'lucide-react';
 
 const loginSchema = z.object({
   email: z.string().email('Correo electrónico inválido'),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+  password: z.string().optional(),
   remember: z.boolean().optional(),
 });
 
@@ -53,13 +54,29 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [emailValue, setEmailValue] = useState('');
 
   const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { remember: true },
   });
 
+  const emailRegistration = register('email');
+  const invitedBusiness = emailValue ? findBusinessByEmail(emailValue) : undefined;
+  const needsActivation = invitedBusiness?.accountStatus === 'invited';
+
   const onSubmit = async (data: LoginForm) => {
+    const business = findBusinessByEmail(data.email);
+    if (business?.accountStatus === 'invited') {
+      router.push(`/auth/activar?email=${encodeURIComponent(business.email)}`);
+      return;
+    }
+
+    if (!data.password || data.password.length < 6) {
+      setError('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -121,28 +138,54 @@ function LoginContent() {
           autoComplete="email"
           leftIcon={<Mail className="h-5 w-5" />}
           error={errors.email?.message}
-          {...register('email')}
+          {...emailRegistration}
+          onChange={(event) => {
+            emailRegistration.onChange(event);
+            setEmailValue(event.target.value);
+          }}
         />
 
-        <Input
-          label="Contraseña"
-          type={showPassword ? 'text' : 'password'}
-          placeholder="••••••••"
-          autoComplete="current-password"
-          leftIcon={<Lock className="h-5 w-5" />}
-          rightIcon={
-            <button
-              type="button"
-              className="pointer-events-auto text-navy-400 transition-colors hover:text-navy-700"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        {needsActivation && invitedBusiness && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <p className="flex items-center gap-2 font-medium">
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              Tu página web ya está lista
+            </p>
+            <p className="mt-1">
+              Este correo fue registrado por Work2Job. Crea tu contraseña y completa los datos
+              faltantes para terminar tu página web.
+            </p>
+            <Link
+              href={`/auth/activar?email=${encodeURIComponent(invitedBusiness.email)}`}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-navy-950 px-3 py-2 text-xs font-semibold text-white hover:bg-navy-800"
             >
-              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-            </button>
-          }
-          error={errors.password?.message}
-          {...register('password')}
-        />
+              Crear mi contraseña
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        {!needsActivation && (
+          <Input
+            label="Contraseña"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            leftIcon={<Lock className="h-5 w-5" />}
+            rightIcon={
+              <button
+                type="button"
+                className="pointer-events-auto text-navy-400 transition-colors hover:text-navy-700"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            }
+            error={errors.password?.message}
+            {...register('password')}
+          />
+        )}
 
         <div className="flex items-center justify-between gap-3">
           <label className="flex cursor-pointer items-center gap-2">
@@ -168,7 +211,11 @@ function LoginContent() {
           loading={loading}
           rightIcon={<ArrowRight className="h-4 w-4" />}
         >
-          {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+          {needsActivation
+            ? 'Crear mi contraseña'
+            : loading
+              ? 'Iniciando sesión...'
+              : 'Iniciar sesión'}
         </Button>
       </form>
 

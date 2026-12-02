@@ -10,10 +10,12 @@ import React from 'react';
 import Link from 'next/link';
 import { ADMIN_PANELS } from '@/core/admin/panels';
 import { usePanelStatuses } from '@/core/admin/panel-status';
+import { formatPrice, usePanelPrices, getDefaultPanelPrice } from '@/core/admin/business-store';
 import { ArrowUpRight, Clock } from 'lucide-react';
 
 export function PanelsSection() {
   const { statuses } = usePanelStatuses();
+  const { prices } = usePanelPrices();
 
   const activePanels = ADMIN_PANELS.filter(
     (panel) => (statuses[panel.id] ?? panel.defaultStatus) === 'active'
@@ -71,6 +73,14 @@ export function PanelsSection() {
                 <p className="mt-4 text-xs text-navy-500">
                   <span className="font-semibold uppercase tracking-wide text-navy-600">Para:</span>{' '}
                   {panel.audience}
+                </p>
+
+                <p className="mt-3 text-lg font-bold text-navy-950">
+                  {formatPrice(
+                    (prices[panel.id] ?? getDefaultPanelPrice(panel.id)).monthly,
+                    (prices[panel.id] ?? getDefaultPanelPrice(panel.id)).currency
+                  )}
+                  <span className="ml-1 text-xs font-medium text-navy-500">/ mes</span>
                 </p>
 
                 <Link

@@ -12,13 +12,17 @@ import { AppShell } from '@/components/layout/AppShell';
 import {
   LayoutDashboard,
   PanelsTopLeft,
+  Building2,
+  Globe,
   ExternalLink,
   ShieldOff,
 } from 'lucide-react';
 
 const ADMIN_NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/paneles', label: 'Paneles', icon: PanelsTopLeft, exact: false },
+  { href: '/admin/paneles', label: 'Paneles y precios', icon: PanelsTopLeft, exact: false },
+  { href: '/admin/negocios', label: 'Negocios', icon: Building2, exact: false },
+  { href: '/admin/sitios', label: 'Sitios web', icon: Globe, exact: false },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
