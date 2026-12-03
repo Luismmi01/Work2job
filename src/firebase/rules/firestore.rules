@@ -128,6 +128,13 @@ service cloud.firestore {
         allow delete: if isSignedIn() && canManageTenant(tenantId);
       }
 
+      // Borradores del constructor visual (estado JSON del editor)
+      match /siteBuilders/{siteId} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow create, update: if isSignedIn() && canManageTenant(tenantId);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
       match /users/{userId} {
         allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
         allow create: if isSignedIn() && canManageTenant(tenantId);

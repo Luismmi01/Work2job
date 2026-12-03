@@ -55,29 +55,29 @@ export function AppShell({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 border-r border-navy-100 bg-white transition-transform duration-fast lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 w-64 border-r border-navy-800 bg-navy-950 text-white transition-transform duration-fast lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         aria-label={navAriaLabel}
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center justify-between border-b border-navy-100 px-4">
+          <div className="flex h-16 items-center justify-between border-b border-navy-800 px-4">
             <Link
               href={brandHref}
-              className="flex items-center gap-2 text-xl font-bold text-navy-950"
+              className="flex items-center gap-2 text-xl font-bold text-white"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-950 text-[10px] font-black text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[10px] font-black text-navy-950">
                 W2
               </span>
               <span>{brandLabel}</span>
               {brandBadge && (
-                <span className="rounded-full bg-navy-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-navy-600">
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-navy-100">
                   {brandBadge}
                 </span>
               )}
             </Link>
             <button
-              className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 lg:hidden"
+              className="rounded-lg p-2 text-navy-200 hover:bg-white/10 lg:hidden"
               onClick={() => setSidebarOpen(false)}
               aria-label="Cerrar menú"
             >
@@ -85,7 +85,7 @@ export function AppShell({
             </button>
           </div>
 
-          {sidebarTop && <div className="border-b border-navy-100 p-4">{sidebarTop}</div>}
+          {sidebarTop && <div className="border-b border-navy-800 p-4">{sidebarTop}</div>}
 
           <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label={navAriaLabel}>
             {navItems.map((item) => {
@@ -101,8 +101,8 @@ export function AppShell({
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-navy-50 text-navy-950'
-                      : 'text-navy-600 hover:bg-navy-50 hover:text-navy-950'
+                      ? 'bg-white/15 text-white'
+                      : 'text-navy-200 hover:bg-white/10 hover:text-white'
                   )}
                   aria-current={isActive ? 'page' : undefined}
                 >
@@ -113,27 +113,27 @@ export function AppShell({
             })}
           </nav>
 
-          {sidebarFooter && <div className="border-t border-navy-100 p-4">{sidebarFooter}</div>}
+          {sidebarFooter && <div className="border-t border-navy-800 p-4">{sidebarFooter}</div>}
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
-        <header className="sticky top-0 z-30 h-16 border-b border-navy-100 bg-white lg:hidden">
+        <header className="sticky top-0 z-30 h-16 border-b border-navy-800 bg-navy-950 lg:hidden">
           <div className="flex h-full items-center justify-between px-4">
             <button
-              className="rounded-lg p-2 text-navy-500 hover:bg-navy-50"
+              className="rounded-lg p-2 text-navy-200 hover:bg-white/10"
               onClick={() => setSidebarOpen(true)}
               aria-label="Abrir menú"
             >
               <Menu className="h-6 w-6" />
             </button>
-            <span className="flex items-center gap-2 text-xl font-bold text-navy-950">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-950 text-[10px] font-black text-white">
+            <span className="flex items-center gap-2 text-xl font-bold text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[10px] font-black text-navy-950">
                 W2
               </span>
               {brandLabel}
               {brandBadge && (
-                <span className="rounded-full bg-navy-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-navy-600">
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-navy-100">
                   {brandBadge}
                 </span>
               )}

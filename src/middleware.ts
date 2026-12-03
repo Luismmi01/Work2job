@@ -29,6 +29,7 @@ const PUBLIC_PREFIXES = [
   '/giro',
   '/admin',
   '/landing-panel',
+  '/constructor',
   '/_next',
   '/static',
   '/images',

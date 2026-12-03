@@ -95,6 +95,14 @@ service firebase.storage {
         allow write: if isValidImage(request.resource.contentType) && maxSize(10 * 1024 * 1024); // 10MB
       }
 
+      // Imágenes del constructor visual: tenants/{tenantId}/siteBuilders/{siteId}/images/{slot}/{archivo}
+      match /siteBuilders/{siteId}/images/{allPaths=**} {
+        allow read: if isSignedIn() && (isSuperAdmin() || hasTenantAccess(tenantId));
+        allow write: if isSignedIn() && canManageTenant(tenantId) &&
+          isValidImage(request.resource.contentType) && maxSize(10 * 1024 * 1024);
+        allow delete: if isSignedIn() && canManageTenant(tenantId);
+      }
+
       match /documents/{fileName} {
         allow write: if isValidDocument(request.resource.contentType) && maxSize(25 * 1024 * 1024); // 25MB
       }

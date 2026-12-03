@@ -5,7 +5,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
@@ -50,6 +50,13 @@ export default function AdminBusinessesPage() {
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
   const [error, setError] = useState<string | null>(null);
   const [createdEmail, setCreatedEmail] = useState<string | null>(null);
+  const [previewCutoff, setPreviewCutoff] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPreviewCutoff(
+      formatStoreDate(toDateOnly(addBillingCycle(new Date(), cycle)))
+    );
+  }, [cycle]);
 
   const handleCreate = (event: React.FormEvent) => {
     event.preventDefault();
@@ -155,8 +162,7 @@ export default function AdminBusinessesPage() {
 
             <p className="rounded-lg bg-navy-50 p-3 text-xs text-navy-600">
               Precio configurado: {formatPrice(prices[panelId]?.monthly ?? 0, prices[panelId]?.currency ?? 'MXN')} / mes.
-              El primer corte será el{' '}
-              {formatStoreDate(toDateOnly(addBillingCycle(new Date(), cycle)))}.
+              {previewCutoff ? ` El primer corte será el ${previewCutoff}.` : ' El primer corte se calculará al crear el negocio.'}
             </p>
 
             {error && (

@@ -1,150 +1,23 @@
 /**
  * Work2Job - Landing Panel Layout
- * Panel de demostración, independiente y sin autenticación.
- * Usa el AppShell compartido para mantener la misma continuidad visual.
- *
- * Incluye la validación de cobro: si el negocio no paga, se muestra un aviso
- * durante 4 días y después se bloquea el panel con la pantalla de suspensión.
+ * Usa la plantilla compartida de paneles de negocio.
  */
 
 'use client';
 
 import React, { ReactNode } from 'react';
-import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
-import { useDemoLandingBusiness, WORK2JOB_WEBSITE } from '@/core/demo/landing-demo';
-import { formatStoreDate } from '@/core/admin/business-store';
-import {
-  Home,
-  Store,
-  CreditCard,
-  LayoutTemplate,
-  BarChart3,
-  ArrowLeft,
-  ExternalLink,
-  FlaskConical,
-  AlertTriangle,
-  Ban,
-  Globe,
-} from 'lucide-react';
+import { BusinessPanelLayout } from '@/components/layout/BusinessPanelLayout';
+import { useDemoLandingBusiness } from '@/core/demo/landing-demo';
+import { getBusinessPanelConfig } from '@/core/panels/panel-template';
 
-const LANDING_NAV = [
-  { href: '/landing-panel', label: 'Inicio', icon: Home, exact: true },
-  { href: '/landing-panel/negocio', label: 'Mi negocio', icon: Store, exact: false },
-  { href: '/landing-panel/analitica', label: 'Analítica', icon: BarChart3, exact: false },
-  { href: '/landing-panel/suscripcion', label: 'Suscripción', icon: CreditCard, exact: false },
-  { href: '/landing-panel/editor', label: 'Editor web', icon: LayoutTemplate, exact: false },
-];
-
-function SuspendedScreen() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-navy-50 p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-navy-100 bg-white p-8 text-center shadow-sm">
-        {/* El logo ya no dirige a la página del negocio. */}
-        <div className="flex items-center justify-center gap-2 text-2xl font-bold text-navy-950">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-950 text-xs font-black text-white">
-            W2
-          </span>
-          <span>Work2Job</span>
-        </div>
-        <p className="mt-2 text-sm font-medium text-navy-600">{WORK2JOB_WEBSITE}</p>
-
-        <div className="mx-auto mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
-          <Ban className="h-7 w-7 text-red-600" aria-hidden="true" />
-        </div>
-        <h1 className="mt-4 text-xl font-bold text-navy-950">Servicio suspendido</h1>
-        <p className="mt-2 text-sm text-navy-600">
-          El acceso a este panel fue suspendido por falta de pago. El periodo de gracia de 4 días
-          después del corte terminó.
-        </p>
-        <p className="mt-4 rounded-lg border border-navy-200 bg-navy-50 p-3 text-sm text-navy-700">
-          Para reactivar el servicio, comunícate con Work2Job o registra tu pago. Mientras tanto,
-          no es posible navegar a otras secciones del panel.
-        </p>
-        <a
-          href={`https://${WORK2JOB_WEBSITE}`}
-          className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-navy-950 hover:underline"
-        >
-          <Globe className="h-4 w-4" aria-hidden="true" />
-          Visitar {WORK2JOB_WEBSITE}
-        </a>
-      </div>
-    </div>
-  );
-}
+const panelConfig = getBusinessPanelConfig('landing');
 
 export default function LandingPanelLayout({ children }: { children: ReactNode }) {
   const { business } = useDemoLandingBusiness();
 
-  // Si el servicio está suspendido, se bloquea todo el panel.
-  if (business.billingState.phase === 'suspended') {
-    return <SuspendedScreen />;
-  }
-
-  const sidebarTop = (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wider text-navy-500">Negocio</p>
-      <p className="mt-1 truncate text-sm font-semibold text-navy-950">{business.name}</p>
-      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-        <FlaskConical className="h-3 w-3" aria-hidden="true" />
-        Demo
-      </span>
-    </div>
-  );
-
-  const sidebarFooter = (
-    <>
-      <div className="rounded-lg bg-navy-50 p-3 text-xs text-navy-600">
-        Versión de muestra. Los datos se guardan solo en este navegador.
-      </div>
-      <div className="mt-2 space-y-1">
-        <Link
-          href="/admin/paneles"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-950"
-        >
-          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          Volver al admin
-        </Link>
-        <Link
-          href="/"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-950"
-        >
-          <ExternalLink className="h-5 w-5" aria-hidden="true" />
-          Ir al sitio
-        </Link>
-      </div>
-    </>
-  );
-
   return (
-    <AppShell
-      navItems={LANDING_NAV}
-      brandHref="/landing-panel"
-      brandBadge="Demo"
-      navAriaLabel="Navegación del panel Landing"
-      sidebarTop={sidebarTop}
-      sidebarFooter={sidebarFooter}
-    >
-      {business.billingState.phase === 'warning' && (
-        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
-            <p>
-              <strong>Tu pago está pendiente.</strong> El corte fue el{' '}
-              {formatStoreDate(business.billingState.cutoffDate)}. El servicio se suspenderá el{' '}
-              {formatStoreDate(business.billingState.suspensionDate)} (4 días después del corte).
-            </p>
-          </div>
-          <Link
-            href="/landing-panel/suscripcion"
-            className="inline-flex w-fit flex-shrink-0 items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"
-          >
-            <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-            Pagar ahora
-          </Link>
-        </div>
-      )}
+    <BusinessPanelLayout config={panelConfig} business={business}>
       {children}
-    </AppShell>
+    </BusinessPanelLayout>
   );
 }

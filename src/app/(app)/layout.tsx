@@ -82,7 +82,7 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
       <div>
         <label
           htmlFor="tenant-select"
-          className="mb-2 block text-xs font-medium uppercase tracking-wider text-navy-500"
+          className="mb-2 block text-xs font-medium uppercase tracking-wider text-navy-300"
         >
           Negocio actual
         </label>
@@ -104,22 +104,22 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
   const sidebarFooter = (
     <>
       <div className="px-3 py-2">
-        <p className="truncate text-sm font-medium text-navy-950">
+        <p className="truncate text-sm font-medium text-white">
           {userProfile?.displayName || 'Usuario'}
         </p>
-        <p className="truncate text-xs text-navy-500">{userProfile?.email}</p>
+        <p className="truncate text-xs text-navy-300">{userProfile?.email}</p>
       </div>
       <div className="mt-2 space-y-1">
         <Link
           href="/profile"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-950"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-white/10 hover:text-white"
         >
           <HelpCircle className="h-5 w-5" aria-hidden="true" />
           Ayuda
         </Link>
         <button
           onClick={handleSignOut}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-950"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-5 w-5" aria-hidden="true" />
           Cerrar sesión

@@ -38,7 +38,7 @@ export default function LandingPanelHomePage() {
     { label: 'Agrega el logo de tu negocio', done: Boolean(logo), href: '/landing-panel/negocio' },
     { label: 'Confirma el nombre del negocio', done: Boolean(name), href: '/landing-panel/negocio' },
     { label: 'Escribe tu lema', done: Boolean(tagline), href: '/landing-panel/negocio' },
-    { label: 'Activa tu suscripción', done: business.status === 'active', href: '/landing-panel/suscripcion' },
+    { label: 'Activa tu suscripción', done: business.status === 'active', href: '/landing-panel/pagos' },
   ];
   const completed = steps.filter((step) => step.done).length;
 
@@ -178,18 +178,18 @@ export default function LandingPanelHomePage() {
             <p className="mt-1 text-sm text-navy-600">Visitas de hoy, 7 días y último mes.</p>
           </Card>
         </Link>
-        <Link href="/landing-panel/suscripcion" className="group">
+        <Link href="/landing-panel/pagos" className="group">
           <Card className="h-full p-5 transition-shadow hover:shadow-md">
             <CreditCard className="h-8 w-8 text-navy-600" aria-hidden="true" />
-            <h3 className="mt-4 font-semibold text-navy-950 group-hover:underline">Suscripción</h3>
+            <h3 className="mt-4 font-semibold text-navy-950 group-hover:underline">Pagos</h3>
             <p className="mt-1 text-sm text-navy-600">Consulta tu plan y realiza tu pago.</p>
           </Card>
         </Link>
-        <Link href="/landing-panel/editor" className="group">
+        <Link href="/constructor?panel=landing" className="group">
           <Card className="h-full p-5 transition-shadow hover:shadow-md">
             <LayoutTemplate className="h-8 w-8 text-navy-600" aria-hidden="true" />
             <h3 className="mt-4 font-semibold text-navy-950 group-hover:underline">
-              Editor web <span className="ml-1 text-xs font-medium text-navy-400">(próximamente)</span>
+              Editor web
             </h3>
             <p className="mt-1 text-sm text-navy-600">Diseña y publica tu landing page.</p>
           </Card>

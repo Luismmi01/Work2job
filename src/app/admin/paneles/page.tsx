@@ -9,38 +9,21 @@
 import React from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
+import { PanelPriceEditor } from '@/components/admin/PanelPriceEditor';
 import {
   ADMIN_PANELS,
   PANEL_STATUS_LABELS,
   type AdminPanelStatus,
 } from '@/core/admin/panels';
 import { usePanelStatuses } from '@/core/admin/panel-status';
-import {
-  formatPrice,
-  getDefaultPanelPrice,
-  usePanelPrices,
-  usePromotions,
-  describePromotion,
-  isPromotionActive,
-  toDateOnly,
-  PROMOTION_AUDIENCE_LABELS,
-  PROMOTION_KIND_LABELS,
-  type PanelPrice,
-  type PanelPromotion,
-  type PromotionAudience,
-  type PromotionKind,
-} from '@/core/admin/business-store';
+import { getDefaultPanelPrice, usePanelPrices } from '@/core/admin/business-store';
 import {
   ArrowRight,
   CheckCircle2,
   Clock,
   EyeOff,
   ExternalLink,
-  CreditCard,
-  Gift,
-  Plus,
-  Trash2,
-  Percent,
+  Settings,
 } from 'lucide-react';
 
 const STATUS_STYLES: Record<AdminPanelStatus, string> = {
@@ -54,81 +37,6 @@ const STATUS_ICONS = {
   coming_soon: Clock,
   inactive: EyeOff,
 };
-
-function PanelPriceEditor({
-  panelId,
-  price,
-  onSave,
-}: {
-  panelId: string;
-  price: PanelPrice;
-  onSave: (patch: Partial<Omit<PanelPrice, 'panelId'>>) => void;
-}) {
-  const [monthly, setMonthly] = React.useState(String(price.monthly));
-  const [yearly, setYearly] = React.useState(String(price.yearly));
-  const [saved, setSaved] = React.useState(false);
-
-  React.useEffect(() => {
-    setMonthly(String(price.monthly));
-    setYearly(String(price.yearly));
-  }, [price.monthly, price.yearly]);
-
-  const handleSave = () => {
-    const monthlyValue = Number(monthly);
-    const yearlyValue = Number(yearly);
-    if (!Number.isFinite(monthlyValue) || monthlyValue < 0) return;
-    if (!Number.isFinite(yearlyValue) || yearlyValue < 0) return;
-    onSave({ monthly: monthlyValue, yearly: yearlyValue });
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2000);
-  };
-
-  return (
-    <div className="mt-4 rounded-xl border border-navy-100 bg-navy-50/60 p-4">
-      <div className="flex items-center gap-2">
-        <CreditCard className="h-4 w-4 text-navy-600" aria-hidden="true" />
-        <p className="text-xs font-semibold uppercase tracking-wider text-navy-600">
-          Precio del panel
-        </p>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <label className="block text-xs font-medium text-navy-600">
-          Mensual ({price.currency})
-          <input
-            type="number"
-            min={0}
-            value={monthly}
-            onChange={(event) => setMonthly(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
-          />
-        </label>
-        <label className="block text-xs font-medium text-navy-600">
-          Anual ({price.currency})
-          <input
-            type="number"
-            min={0}
-            value={yearly}
-            onChange={(event) => setYearly(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
-          />
-        </label>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-xs text-navy-500">
-          {formatPrice(price.monthly, price.currency)} / mes ·{' '}
-          {formatPrice(price.yearly, price.currency)} / año
-        </p>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="rounded-lg bg-navy-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-navy-800"
-        >
-          {saved ? 'Guardado' : 'Guardar precio'}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export default function AdminPanelsPage() {
   const { statuses, setStatus } = usePanelStatuses();
@@ -149,13 +57,22 @@ export default function AdminPanelsPage() {
             Administra qué paneles se muestran en la landing y cuáles ya pueden usar los negocios.
           </p>
         </div>
-        <Link
-          href="/#paneles"
-          className="inline-flex w-fit items-center gap-2 rounded-lg border border-navy-200 bg-white px-4 py-2.5 text-sm font-medium text-navy-950 hover:bg-navy-50"
-        >
-          Ver sección en la landing
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/configuracion"
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-navy-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-navy-800"
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            Configuración
+          </Link>
+          <Link
+            href="/#paneles"
+            className="inline-flex w-fit items-center gap-2 rounded-lg border border-navy-200 bg-white px-4 py-2.5 text-sm font-medium text-navy-950 hover:bg-navy-50"
+          >
+            Ver sección en la landing
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

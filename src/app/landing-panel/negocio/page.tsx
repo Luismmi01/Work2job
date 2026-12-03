@@ -10,6 +10,7 @@ import { useDemoLandingBusiness } from '@/core/demo/landing-demo';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
+import { CustomDomainCard } from '@/components/panels/CustomDomainCard';
 import {
   Image as ImageIcon,
   Upload,
@@ -22,7 +23,7 @@ import {
 const MAX_LOGO_BYTES = 1024 * 1024; // 1 MB para la demo local
 
 export default function LandingBusinessPage() {
-  const { business, update, reset } = useDemoLandingBusiness();
+  const { business, update, updateDomain, reset } = useDemoLandingBusiness();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState('');
@@ -226,6 +227,12 @@ export default function LandingBusinessPage() {
           </div>
         </Card>
       </form>
+
+      <CustomDomainCard
+        domain={business.domain}
+        onChange={updateDomain}
+        planActive={business.status === 'active'}
+      />
     </div>
   );
 }

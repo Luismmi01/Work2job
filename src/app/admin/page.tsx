@@ -25,6 +25,7 @@ import {
   Globe,
   AlertTriangle,
   CreditCard,
+  Settings,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -67,6 +68,12 @@ export default function AdminDashboardPage() {
       description: 'Configura el costo mensual y anual de cada panel.',
       icon: CreditCard,
     },
+    {
+      href: '/admin/configuracion',
+      label: 'Configuración',
+      description: 'Promociones y precios individuales por negocio.',
+      icon: Settings,
+    },
   ];
 
   return (
@@ -106,7 +113,7 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {quickActions.map((action) => (
           <Link key={action.href} href={action.href} className="group">
             <Card className="h-full p-5 transition-shadow hover:shadow-md">

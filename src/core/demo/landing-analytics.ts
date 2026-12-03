@@ -7,6 +7,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { demoNow } from './demo-clock';
 
 export interface VisitDay {
   date: string;
@@ -40,7 +41,7 @@ function seedVisitsFor(date: Date): number {
   return base + (isWeekend ? 12 : 0);
 }
 
-function buildSeedMap(reference = new Date()): VisitMap {
+function buildSeedMap(reference = demoNow()): VisitMap {
   const map: VisitMap = {};
   for (let i = WINDOW_DAYS - 1; i >= 0; i -= 1) {
     const day = addDays(reference, -i);
@@ -73,7 +74,7 @@ function saveVisitMap(map: VisitMap): void {
   }
 }
 
-function buildDays(map: VisitMap, reference = new Date()): VisitDay[] {
+function buildDays(map: VisitMap, reference = demoNow()): VisitDay[] {
   const days: VisitDay[] = [];
   for (let i = WINDOW_DAYS - 1; i >= 0; i -= 1) {
     const day = addDays(reference, -i);

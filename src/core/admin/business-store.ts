@@ -11,6 +11,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ADMIN_PANELS } from './panels';
+import { demoNow } from '@/core/demo/demo-clock';
+import {
+  buildDomainDnsRecords,
+  createDefaultDomainConfig,
+  markDomainVerified,
+  type BusinessDomainConfig,
+} from '@/core/domains/domain-config';
 
 export const BILLING_GRACE_DAYS = 4;
 export const WORK2JOB_WEBSITE = 'www.work2job.com';
@@ -90,6 +97,8 @@ export interface ManagedBusiness {
   websiteId?: string;
   branding: BusinessBranding;
   billing: BusinessBilling;
+  /** Dominio personalizado del negocio (fundación, verificación DNS). */
+  domain: BusinessDomainConfig;
   createdAt: string;
   activatedAt?: string;
 }
@@ -112,6 +121,7 @@ export interface AdminStoreData {
   websites: ManagedWebsite[];
   prices: Record<string, PanelPrice>;
   promotions: PanelPromotion[];
+  payments: PaymentRecord[];
   activeBusinessId: string;
 }
 
@@ -124,6 +134,31 @@ export interface BillingState {
   /** Días restantes para la suspensión (0 cuando ya está suspendido). */
   daysUntilSuspension: number;
 }
+
+export type PaymentMethod = 'manual' | 'transfer' | 'card';
+
+/** Pago registrado en el historial. Base de las analíticas del admin. */
+export interface PaymentRecord {
+  id: string;
+  businessId: string;
+  panelId: string;
+  amount: number;
+  currency: string;
+  cycle: BillingCycle;
+  /** Fecha y hora del pago en formato ISO. */
+  paidAt: string;
+  /** Corte anterior y nuevo corte tras el pago. */
+  cutoffBefore: string;
+  cutoffAfter: string;
+  method: PaymentMethod;
+  note?: string;
+}
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  manual: 'Efectivo / manual',
+  transfer: 'Transferencia',
+  card: 'Tarjeta',
+};
 
 const STORAGE_KEY = 'w2j.admin.businesses.v1';
 const CHANGE_EVENT = 'w2j:admin-businesses-change';
@@ -227,7 +262,7 @@ function createId(prefix: string): string {
 }
 
 function createSeedData(): AdminStoreData {
-  const now = new Date();
+  const now = demoNow();
   const prices = buildDefaultPrices();
   const landingPrice = prices.landing ?? getDefaultPanelPrice('landing');
   const createdAt = now.toISOString();
@@ -248,6 +283,30 @@ function createSeedData(): AdminStoreData {
     websiteUrl: 'https://barberiaelcorte.work2job.com',
   };
 
+  const gymBranding: BusinessBranding = {
+    name: 'Gimnasio Fuerza',
+    tagline: 'Entrenamiento personalizado para todos los niveles.',
+    phone: '+52 55 9876 5432',
+    address: 'Av. Insurgentes 456, Ciudad de México',
+    websiteUrl: 'https://gimnasiofuerza.work2job.com',
+  };
+
+  const studioBranding: BusinessBranding = {
+    name: 'Estudio Luz',
+    tagline: 'Fotografía profesional y contenido para marcas.',
+    phone: '',
+    address: '',
+    websiteUrl: 'https://estudioluz.work2job.com',
+  };
+
+  const bakeryBranding: BusinessBranding = {
+    name: 'Dulce Hogar',
+    tagline: 'Repostería artesanal para cada ocasión.',
+    phone: '',
+    address: '',
+    websiteUrl: 'https://dulcehogar.work2job.com',
+  };
+
   const businesses: ManagedBusiness[] = [
     {
       id: 'biz-cafe',
@@ -262,8 +321,18 @@ function createSeedData(): AdminStoreData {
         cycle: 'monthly',
         cutoffDate: toDateOnly(addDays(now, 18)),
       },
-      createdAt,
-      activatedAt: createdAt,
+      domain: markDomainVerified(
+        {
+          hostname: 'cafelaesquina.com',
+          status: 'pending_verification',
+          verificationToken: 'w2j-demo-cafe',
+          dnsRecords: buildDomainDnsRecords('cafelaesquina.com', 'w2j-demo-cafe'),
+          requestedAt: createdAt,
+        },
+        createdAt
+      ),
+      createdAt: addDays(now, -240).toISOString(),
+      activatedAt: addDays(now, -240).toISOString(),
     },
     {
       id: 'biz-barberia',
@@ -278,9 +347,88 @@ function createSeedData(): AdminStoreData {
         cycle: 'monthly',
         cutoffDate: toDateOnly(addDays(now, 6)),
       },
-      createdAt,
+      domain: createDefaultDomainConfig(),
+      createdAt: addDays(now, -12).toISOString(),
+    },
+    {
+      id: 'biz-gimnasio',
+      email: 'contacto@gimnasiofuerza.com',
+      panelId: 'landing',
+      accountStatus: 'activated',
+      status: 'active',
+      branding: gymBranding,
+      billing: {
+        price: landingPrice.yearly,
+        cycle: 'yearly',
+        cutoffDate: toDateOnly(addDays(now, 210)),
+      },
+      domain: createDefaultDomainConfig(),
+      createdAt: addDays(now, -430).toISOString(),
+      activatedAt: addDays(now, -430).toISOString(),
+    },
+    {
+      id: 'biz-estudio',
+      email: 'hola@estudioluz.com',
+      panelId: 'landing',
+      accountStatus: 'activated',
+      status: 'active',
+      branding: studioBranding,
+      billing: {
+        price: landingPrice.monthly,
+        cycle: 'monthly',
+        // Corte vencido: está dentro de los 4 días de gracia.
+        cutoffDate: toDateOnly(addDays(now, -2)),
+      },
+      domain: createDefaultDomainConfig(),
+      createdAt: addDays(now, -150).toISOString(),
+      activatedAt: addDays(now, -150).toISOString(),
+    },
+    {
+      id: 'biz-dulce',
+      email: 'pedidos@dulcehogar.com',
+      panelId: 'landing',
+      accountStatus: 'activated',
+      status: 'active',
+      branding: bakeryBranding,
+      billing: {
+        price: landingPrice.monthly,
+        cycle: 'monthly',
+        // Corte vencido hace más de la gracia: servicio suspendido.
+        cutoffDate: toDateOnly(addDays(now, -10)),
+      },
+      domain: createDefaultDomainConfig(),
+      createdAt: addDays(now, -190).toISOString(),
+      activatedAt: addDays(now, -190).toISOString(),
     },
   ];
+
+  const payments: PaymentRecord[] = [];
+  const addHistory = (business: ManagedBusiness, count: number, method: PaymentMethod) => {
+    const stepDays = business.billing.cycle === 'yearly' ? 365 : 30;
+    for (let index = count; index >= 1; index -= 1) {
+      const paidAt = addDays(now, -stepDays * index);
+      const record: PaymentRecord = {
+        id: `pay-${business.id}-${index}`,
+        businessId: business.id,
+        panelId: business.panelId,
+        amount: business.billing.price,
+        currency: landingPrice.currency,
+        cycle: business.billing.cycle,
+        paidAt: paidAt.toISOString(),
+        cutoffBefore: toDateOnly(paidAt),
+        cutoffAfter: toDateOnly(addBillingCycle(paidAt, business.billing.cycle)),
+        method,
+        note: 'Pago de demostración',
+      };
+      payments.push(record);
+      business.billing.lastPaymentAt = record.paidAt;
+    }
+  };
+
+  addHistory(businesses[0], 8, 'card');
+  addHistory(businesses[2], 2, 'transfer');
+  addHistory(businesses[3], 6, 'card');
+  addHistory(businesses[4], 4, 'manual');
 
   const websites: ManagedWebsite[] = [
     {
@@ -328,6 +476,7 @@ function createSeedData(): AdminStoreData {
     websites,
     prices,
     promotions,
+    payments,
     activeBusinessId: businesses[0].id,
   };
 }
@@ -339,14 +488,25 @@ function createSeedData(): AdminStoreData {
 function normalizeStore(parsed: Partial<AdminStoreData>): AdminStoreData {
   const seed = createSeedData();
   const prices = { ...seed.prices, ...(parsed.prices ?? {}) };
-  const businesses = parsed.businesses ?? seed.businesses;
+  const rawBusinesses = parsed.businesses ?? seed.businesses;
+  const businesses = rawBusinesses.map((business) => ({
+    ...business,
+    domain: business.domain ?? createDefaultDomainConfig(),
+  }));
   const websites = parsed.websites ?? seed.websites;
   const activeBusinessId =
     parsed.activeBusinessId && businesses.some((b) => b.id === parsed.activeBusinessId)
       ? parsed.activeBusinessId
       : businesses[0]?.id ?? seed.activeBusinessId;
 
-  return { businesses, websites, prices, promotions: parsed.promotions ?? seed.promotions, activeBusinessId };
+  return {
+    businesses,
+    websites,
+    prices,
+    promotions: parsed.promotions ?? seed.promotions,
+    payments: parsed.payments ?? seed.payments,
+    activeBusinessId,
+  };
 }
 
 export function readAdminStore(): AdminStoreData {
@@ -440,6 +600,7 @@ export function createBusiness(input: NewBusinessInput): ManagedBusiness {
       cycle,
       cutoffDate: toDateOnly(addBillingCycle(now, cycle)),
     },
+    domain: createDefaultDomainConfig(),
     createdAt: now.toISOString(),
   };
 
@@ -452,6 +613,7 @@ export type BusinessPatch = Partial<
 > & {
   branding?: Partial<BusinessBranding>;
   billing?: Partial<BusinessBilling>;
+  domain?: Partial<BusinessDomainConfig>;
 };
 
 function definedEntries<T extends object>(value: T): Partial<T> {
@@ -471,6 +633,7 @@ export function updateBusiness(businessId: string, patch: BusinessPatch): void {
   });
   const brandingPatch = definedEntries(patch.branding ?? {});
   const billingPatch = definedEntries(patch.billing ?? {});
+  const domainPatch = definedEntries(patch.domain ?? {});
 
   mutateStore((data) => ({
     ...data,
@@ -481,6 +644,7 @@ export function updateBusiness(businessId: string, patch: BusinessPatch): void {
         ...topLevel,
         branding: { ...business.branding, ...brandingPatch },
         billing: { ...business.billing, ...billingPatch },
+        domain: { ...(business.domain ?? createDefaultDomainConfig()), ...domainPatch },
       };
     }),
   }));
@@ -498,25 +662,78 @@ export function deleteBusiness(businessId: string): void {
   });
 }
 
-export function registerPayment(businessId: string): void {
+export function updateBusinessDomain(businessId: string, domain: BusinessDomainConfig): void {
+  updateBusiness(businessId, { domain });
+}
+
+export function verifyBusinessDomain(businessId: string, checkedAt?: string): void {
+  const business = readAdminStore().businesses.find((item) => item.id === businessId);
+  if (!business) return;
+  updateBusiness(businessId, {
+    domain: markDomainVerified(business.domain ?? createDefaultDomainConfig(), checkedAt),
+  });
+}
+
+export interface RegisterPaymentOptions {
+  amount?: number;
+  method?: PaymentMethod;
+  note?: string;
+  paidAt?: string;
+}
+
+export function registerPayment(
+  businessId: string,
+  options: RegisterPaymentOptions = {}
+): PaymentRecord | undefined {
   const now = new Date();
-  mutateStore((data) => ({
-    ...data,
-    businesses: data.businesses.map((business) => {
-      if (business.id !== businessId) return business;
-      const currentCutoff = parseDateOnly(business.billing.cutoffDate);
-      const base = Number.isNaN(currentCutoff) ? now : new Date(Math.max(now.getTime(), currentCutoff));
-      return {
-        ...business,
-        status: 'active',
-        billing: {
-          ...business.billing,
-          lastPaymentAt: now.toISOString(),
-          cutoffDate: toDateOnly(addBillingCycle(base, business.billing.cycle)),
-        },
-      };
-    }),
-  }));
+  let saved: PaymentRecord | undefined;
+
+  mutateStore((data) => {
+    const business = data.businesses.find((item) => item.id === businessId);
+    if (!business) return data;
+
+    const currentCutoff = parseDateOnly(business.billing.cutoffDate);
+    const base = Number.isNaN(currentCutoff)
+      ? now
+      : new Date(Math.max(now.getTime(), currentCutoff));
+    const cutoffAfter = toDateOnly(addBillingCycle(base, business.billing.cycle));
+    const paidAt = options.paidAt ?? now.toISOString();
+
+    const record: PaymentRecord = {
+      id: createId('pay'),
+      businessId: business.id,
+      panelId: business.panelId,
+      amount: options.amount ?? business.billing.price,
+      currency: data.prices[business.panelId]?.currency ?? 'MXN',
+      cycle: business.billing.cycle,
+      paidAt,
+      cutoffBefore: business.billing.cutoffDate,
+      cutoffAfter,
+      method: options.method ?? 'manual',
+      note: options.note,
+    };
+    saved = record;
+
+    return {
+      ...data,
+      payments: [record, ...data.payments],
+      businesses: data.businesses.map((item) =>
+        item.id === businessId
+          ? {
+              ...item,
+              status: 'active',
+              billing: {
+                ...item.billing,
+                lastPaymentAt: paidAt,
+                cutoffDate: cutoffAfter,
+              },
+            }
+          : item
+      ),
+    };
+  });
+
+  return saved;
 }
 
 export function setBusinessCutoff(businessId: string, cutoffDate: string): void {

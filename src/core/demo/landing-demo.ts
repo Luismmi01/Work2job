@@ -13,6 +13,7 @@ import {
   getBillingState,
   resetAdminStore,
   updateBusiness,
+  updateBusinessDomain,
   useAdminStore,
   WORK2JOB_WEBSITE,
   type BillingCycle,
@@ -20,6 +21,7 @@ import {
   type BusinessAccountStatus,
   type ManagedBusiness,
 } from '@/core/admin/business-store';
+import type { BusinessDomainConfig } from '@/core/domains/domain-config';
 
 export { BILLING_GRACE_DAYS, WORK2JOB_WEBSITE };
 export type { BillingState };
@@ -41,6 +43,7 @@ export interface DemoLandingBusiness {
   cutoffDate: string;
   lastPaymentAt?: string;
   billingState: BillingState;
+  domain: BusinessDomainConfig;
 }
 
 function mapBusiness(business: ManagedBusiness): DemoLandingBusiness {
@@ -61,6 +64,7 @@ function mapBusiness(business: ManagedBusiness): DemoLandingBusiness {
     cutoffDate: business.billing.cutoffDate,
     lastPaymentAt: business.billing.lastPaymentAt,
     billingState: getBillingState(business.billing),
+    domain: business.domain,
   };
 }
 
@@ -81,6 +85,12 @@ const EMPTY_BUSINESS: DemoLandingBusiness = {
     suspensionDate: '',
     daysUntilCutoff: 0,
     daysUntilSuspension: 0,
+  },
+  domain: {
+    hostname: '',
+    status: 'not_configured',
+    verificationToken: '',
+    dnsRecords: [],
   },
 };
 
@@ -111,7 +121,16 @@ export function useDemoLandingBusiness() {
           ...(typeof patch.price === 'number' ? { price: patch.price } : {}),
           ...(patch.cutoffDate ? { cutoffDate: patch.cutoffDate } : {}),
         },
+        ...(patch.domain ? { domain: patch.domain } : {}),
       });
+    },
+    [activeBusiness]
+  );
+
+  const updateDomain = useCallback(
+    (domain: BusinessDomainConfig) => {
+      if (!activeBusiness) return;
+      updateBusinessDomain(activeBusiness.id, domain);
     },
     [activeBusiness]
   );
@@ -120,5 +139,5 @@ export function useDemoLandingBusiness() {
     resetAdminStore();
   }, []);
 
-  return { business, update, reset };
+  return { business, update, updateDomain, reset };
 }
